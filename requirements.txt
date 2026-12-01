@@ -1,0 +1,15 @@
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+matplotlib
+seaborn
+umap-learn
+kneed
+joblib
+tqdm
+torch
+transformers
+sentence-transformers
+jupyter

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Datos (contienen mensajes reales de usuarios; no se redistribuyen)
+corpus/
+corpus.zip
+clean_database/
+embeddings/
+clustering_results*/
+*.npz
+*.parquet
+*.pkl
