@@ -11,3 +11,8 @@ clustering_results*/
 *.npz
 *.parquet
 *.pkl
+*.egg-info/
+.pytest_cache/
+data/processed/
+data/hybrid/
+results/

@@ -19,5 +19,5 @@ corpus/
 ```
 
 Colócalo en la raíz del repositorio antes de ejecutar `clustering.ipynb`.
-Las carpetas `clean_database/`, `embeddings/` y `clustering_results_custom/` se generan al
+Las carpetas `data/processed/`, `data/hybrid/` y `results/` se generan al
 ejecutar el notebook y están ignoradas por git.

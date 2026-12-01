@@ -26,8 +26,8 @@ extremo a extremo, desde JSON crudos hasta clústeres interpretables, midiendo c
 
 - **Pipeline completo**: ingesta → limpieza/segmentación → partición sin fuga → embeddings → clustering → evaluación → recuperación de vecinos.
 - **Representación híbrida (796-d)**: embedding de frase de 768-d + 28 probabilidades GoEmotions. Cada bloque se normaliza por separado y se pondera con `β` para que las emociones no queden ahogadas por la semántica.
-- **K-Means propio** (`src/kmeans_custom.py`): métricas coseno / euclídea / Minkowski, tres inicializaciones (`kmeans++`, `random`, `2k_separated`), dos criterios de parada, reparación de clústeres vacíos y reinicios múltiples.
-- **Índices de validez propios** (`src/metrics_custom.py`): Silhouette, Davies–Bouldin, Calinski–Harabasz y variante esférica (coseno).
+- **K-Means propio** (`src/mhcluster/kmeans.py`): métricas coseno / euclídea / Minkowski, tres inicializaciones (`kmeans++`, `random`, `2k_separated`), dos criterios de parada, reparación de clústeres vacíos y reinicios múltiples.
+- **Índices de validez propios** (`src/mhcluster/metrics.py`): Silhouette, Davies–Bouldin, Calinski–Harabasz y variante esférica (coseno).
 - **Validado contra scikit-learn**: ARI 0,94 / NMI 0,91 frente a `sklearn.KMeans`.
 - **Higiene de datos**: partición por grupo de mensaje (`id_message`), estratificada por etiqueta, con aserción automática de que no hay fuga entre train y test.
 
@@ -54,10 +54,11 @@ reducido con UMAP: añadir emociones mejora claramente la separación (Silhouett
 
 ```
 ├── clustering.ipynb      # pipeline completo con salidas
-├── src/                  # distances.py · kmeans_custom.py · metrics_custom.py
+├── src/mhcluster/        # preprocessing · embeddings · hybrid · kmeans · metrics · cli
+├── tests/                # 15 tests unitarios (CI en GitHub Actions)
+├── docs/METHODOLOGY.md   # decisiones de diseño (en inglés)
 ├── data/README.md        # cómo obtener / colocar los datos
 ├── docs/figures/         # figuras de resultados
-├── requirements.txt
 └── LICENSE
 ```
 
@@ -67,7 +68,8 @@ reducido con UMAP: añadir emociones mejora claramente la separación (Silhouett
 git clone https://github.com/FatyAvilaa/mental-health-text-clustering.git
 cd mental-health-text-clustering
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -e ".[embeddings,notebook,dev]"
+pytest   # 15 tests, sin datos
 ```
 
 Coloca el corpus según [`data/README.md`](data/README.md) y ejecuta `clustering.ipynb`.

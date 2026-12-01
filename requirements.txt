@@ -1,15 +1,2 @@
-numpy
-pandas
-pyarrow
-scipy
-scikit-learn
-matplotlib
-seaborn
-umap-learn
-kneed
-joblib
-tqdm
-torch
-transformers
-sentence-transformers
-jupyter
+# Full environment to run clustering.ipynb. For the library only: pip install -e .
+-e .[embeddings,notebook,dev]

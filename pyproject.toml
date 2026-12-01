@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mhcluster"
+version = "1.0.0"
+description = "Hybrid semantic + emotion embeddings and from-scratch K-Means for Spanish mental-health text"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pyarrow", "scikit-learn"]
+
+[project.optional-dependencies]
+embeddings = ["torch", "transformers", "sentence-transformers"]
+notebook = ["jupyter", "matplotlib", "seaborn", "umap-learn", "kneed", "scipy", "tqdm", "joblib"]
+dev = ["pytest"]
+
+[project.scripts]
+mhcluster = "mhcluster.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

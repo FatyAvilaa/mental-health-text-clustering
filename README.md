@@ -1,131 +1,102 @@
-# Mental-Health Text Clustering: Hybrid Semantic + Emotion Embeddings
+# Mental-Health Text Clustering
 
+[![tests](https://github.com/FatyAvilaa/mental-health-text-clustering/actions/workflows/ci.yml/badge.svg)](https://github.com/FatyAvilaa/mental-health-text-clustering/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![NLP](https://img.shields.io/badge/NLP-Spanish-orange)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)
 
-> 🇪🇸 Versión en español: [README.es.md](README.es.md)
+Find what people talk about, and with which emotional tone, in Spanish-language mental-health
+chats, without labelled topics.
 
-Unsupervised discovery of recurring themes in Spanish-language chat messages from people
-affected by **anxiety, depression and eating disorders (TCA)**. Each sentence is represented
-by a **hybrid vector** (multilingual semantic embedding + 28-dimensional emotion profile) and
-grouped with a **K-Means implementation written from scratch** (cosine distance, k-means++,
-custom stopping rules and validity indices).
+Every sentence becomes a **hybrid vector** (multilingual semantic embedding + 28 emotion
+probabilities). A **K-Means implementation written from scratch** groups the vectors using cosine
+distance and reports 15 clusters.
 
-Course project for *Data Mining* (Minería de Datos), MSc-level AI program,
-University of the Basque Country (UPV/EHU), Spain.
+*Course project, Data Mining, University of the Basque Country (UPV/EHU).
+Versión en español: [README.es.md](README.es.md).*
 
-![Final clustering, K=15](docs/figures/final_umap_k15.png)
+![Final clustering, K = 15](docs/figures/final_umap_k15.png)
 
-## Why it matters
+## What is inside
 
-Text from support communities is large, noisy and unlabeled at the topic level. Knowing *what*
-people talk about, and *with which emotional tone*, is useful for moderation triage, content
-analysis and early-risk research. This project shows an end-to-end, reproducible pipeline that
-goes from raw JSON chats to interpretable clusters, with every modelling choice measured.
-
-## Highlights
-
-- **End-to-end pipeline**: ingestion → cleaning/segmentation → leakage-free split → embeddings → clustering → evaluation → retrieval.
-- **Hybrid representation (796-d)**: 768-d sentence embedding + 28-d GoEmotions probabilities. Blocks are normalised independently and weighted by `β` so the small emotion block is not drowned out by the large semantic one.
-- **From-scratch K-Means** (`src/kmeans_custom.py`): cosine / Euclidean / Minkowski metrics, three initialisations (`kmeans++`, `random`, `2k_separated`), two stopping criteria (inertia, centroid shift), empty-cluster repair, multi-restart.
-- **From-scratch validity indices** (`src/metrics_custom.py`): Silhouette, Davies–Bouldin, Calinski–Harabasz and a spherical (cosine) Calinski–Harabasz variant.
-- **Validated against scikit-learn**: the custom model agrees with `sklearn.KMeans` at ARI 0.94 / NMI 0.91.
-- **Data hygiene**: split is done by message group (`id_message`) and stratified by label, with an automatic assertion that no group appears in both train and test.
-
-## Pipeline
-
-```
-corpus/ (JSON per user)
-   │  clean, de-duplicate, segment long messages, fix encoding
-   ▼
-clean_database/  ──  80/20 split by id_message, stratified (no leakage)
-   │
-   ├─► multilingual sentence embedding (768-d) ─┐
-   └─► GoEmotions-28 (multilingual, 28-d) ──────┤
-                                                ▼
-                         hybrid vector (796-d): L2 per block, z-score on emotions,
-                         per-feature weights from β, final L2
-                                                │
-                                                ▼
-                  K-Means (custom, cosine) · sweep K = 2..17 · Silhouette / DB / CH
-                                                │
-                                                ▼
-              final model K = 15 → assign test sentences + nearest train neighbours
-```
+| | |
+|---|---|
+| **Pipeline** | raw JSON chats → cleaning and sentence segmentation → leak-free split → embeddings → clustering → evaluation |
+| **Package** `mhcluster` | installable library with a CLI: `preprocess`, `embed`, `hybrid`, `cluster` |
+| **Custom K-Means** | cosine / Euclidean / Minkowski, 3 initialisations, 2 stopping rules, empty-cluster repair |
+| **Custom metrics** | Silhouette, Davies–Bouldin, Calinski–Harabasz (+ spherical variant) |
+| **Tests** | 15 unit tests (distances, K-Means, metrics vs scikit-learn, hybrid encoder, cleaning, no-leakage split), run on CI for Python 3.10–3.12 |
+| **Notebook** | `clustering.ipynb`, full experiment with outputs |
 
 ## Results
 
-| Item | Value |
+| | |
 |---|---|
-| Sentences after cleaning | 28,747 (from 28,085 raw messages) |
-| Train / test | 23,011 / 5,736 sentences (80/20, grouped by message, stratified) |
-| Hybrid embedding | 796 dimensions (768 semantic + 28 emotion) |
-| Selected K | 15 |
-| Silhouette (cosine) at K = 15 | 0.569 |
-| Davies–Bouldin at K = 15 | 0.553 |
-| Custom vs. scikit-learn K-Means | ARI 0.939 · NMI 0.914 · AMI 0.914 |
+| Corpus after cleaning | 28,747 sentences (from 28,085 messages) |
+| Train / test | 23,011 / 5,736, split by message group, stratified by label |
+| Vector | 796 dimensions = 768 semantic + 28 emotional |
+| Selected K | 15 (Silhouette 0.569, Davies–Bouldin 0.553, best of K = 2..17) |
+| Custom vs scikit-learn K-Means | ARI 0.939 · NMI 0.914 |
+| Effect of emotions | Silhouette 0.49 → ≈ 0.67 when the emotion share β goes from 0.05 to ≥ 0.4 |
 
-Silhouette is highest at K = 15 (0.569, over the K = 2..17 sweep) and that K also has the lowest Davies–Bouldin of the
-sweep, which is why 15 was chosen. A separate experiment varied `β` (the emotion share of the
-hybrid vector) from 0.05 to 0.90 on a UMAP-reduced space; emotion information clearly helps
-(Silhouette 0.49 at β = 0.05 vs. ≈ 0.67 for β ≥ 0.4 at K = 6). Full outputs are stored in the notebook.
+<p>
+  <img src="docs/figures/k_sweep.png" width="49%">
+  <img src="docs/figures/beta_experiment.png" width="49%">
+</p>
 
-> These are internal clustering-quality metrics on an unsupervised task. Disorder labels were
-> used only to check split balance and interpret clusters, not to train anything.
+Reasoning behind each choice (β, K, scaling, validation): [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
-## Repository layout
-
-```
-├── clustering.ipynb      # full pipeline with outputs (analysis → cleaning → embeddings → clustering → test)
-├── src/
-│   ├── distances.py      # L2 normalisation, cosine and Minkowski distance matrices
-│   ├── kmeans_custom.py  # KMeansCustom
-│   └── metrics_custom.py # Silhouette, Davies–Bouldin, Calinski–Harabasz (+ spherical)
-├── data/README.md        # how to obtain / place the data
-├── docs/figures/         # result figures
-├── requirements.txt
-└── LICENSE
-```
-
-## Getting started
+## Quick start
 
 ```bash
 git clone https://github.com/FatyAvilaa/mental-health-text-clustering.git
 cd mental-health-text-clustering
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -e ".[embeddings,notebook,dev]"
+pytest                                   # 15 tests, no data needed
 ```
 
-Place the corpus following [`data/README.md`](data/README.md) and run `clustering.ipynb`
-top to bottom. Embedding extraction runs on CPU (a few minutes) and uses GPU automatically if available.
+The data is **not included** (real user messages). Place it as described in
+[data/README.md](data/README.md), then:
 
-Using the clustering code on its own:
+```bash
+mhcluster preprocess --corpus corpus --out data/processed
+mhcluster embed --input data/processed/corpus_clean_train.parquet --out data/emb_train.npz
+mhcluster embed --input data/processed/corpus_clean_test.parquet  --out data/emb_test.npz
+mhcluster hybrid  --train data/emb_train.npz --test data/emb_test.npz --beta 0.5
+mhcluster cluster --embeddings data/hybrid/hybrid_train.npz --k-min 2 --k-max 17
+```
+
+As a library:
 
 ```python
-import numpy as np
-from src.kmeans_custom import KMeansCustom
-from src.metrics_custom import silhouette_score
+from mhcluster import HybridEncoder, KMeansCustom, silhouette_score
 
-X = np.load("embeddings/hibrido_train5.npz", allow_pickle=True)["X"]
+enc = HybridEncoder(beta=0.5).fit(emo_train)           # scaling learned on train only
+X_train = enc.transform(sem_train, emo_train)
+X_test  = enc.transform(sem_test,  emo_test)
+
 km = KMeansCustom(n_clusters=15, metric="cosine", init_method="kmeans++",
-                  stop_by="centroid_shift", n_init=10, random_state=0).fit(X)
-print(silhouette_score(X, km.labels_, metric="cosine"))
+                  stop_by="centroid_shift", n_init=10, random_state=0).fit(X_train)
+print(silhouette_score(X_train, km.labels_, metric="cosine"))
 ```
 
-## Tech stack
+## Repository layout
 
-Python · NumPy · pandas · PyArrow · scikit-learn · SciPy · UMAP · PyTorch · Hugging Face
-Transformers / Sentence-Transformers (`intfloat/multilingual-e5-base`,
-`AnasAlokla/multilingual_go_emotions`) · Matplotlib / Seaborn · Jupyter.
+```
+src/mhcluster/   preprocessing · embeddings · hybrid · kmeans · metrics · distances · cli
+tests/           unit tests
+docs/            METHODOLOGY.md and figures
+clustering.ipynb exploratory notebook with outputs
+data/            instructions for the (excluded) data
+```
 
-## Data, ethics and limitations
+## Data, ethics and limits
 
-- The corpus consists of **real users' messages** about mental health and is **not included**. Only code and aggregate figures are published.
-- Clusters describe language patterns, **not diagnoses**. Nothing here is a clinical tool.
-- The pairwise Silhouette in `metrics_custom.py` builds an `n × n` matrix; it is intended for datasets of tens of thousands of rows, not millions.
-- Short chat sentences are ambiguous out of context; some clusters reflect style or topic more than condition.
+- The corpus holds **real people's messages about mental health** and is not published. The notebook
+  outputs were stripped of message text.
+- Clusters describe language patterns, **not diagnoses**; this is not a clinical tool.
+- Results use one seed per configuration, and internal indices do not prove topical meaning
+  (see [limitations](docs/METHODOLOGY.md#limitations)).
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)
