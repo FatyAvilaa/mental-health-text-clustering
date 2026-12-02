@@ -48,7 +48,14 @@ X   = L2( [ sqrt((1-β)/768) · sem  |  sqrt(β/28) · emo ] )
 
 `β` is the share of importance given to emotions. The scaling statistics of `zscore` are fitted
 on **training data only** in `HybridEncoder.fit` and re-used for new data. (The original notebook
-computed them on whichever file was being transformed; the package fixes that.)
+computed them on whichever file was being transformed, so the test hybrid used the *test* statistics:
+the emotion `std` differed from train by up to 13.6 %. The package, the corrected notebook cell and
+`scripts/evaluate_notebook_artifacts.py` fix that; the effect was small — 98.8 % of test sentences
+keep the same cluster — but the test is now in exactly the space of the centroids.)
+
+The fitted encoder is persistent (`HybridEncoder.save/load`, or `from_hybrid_npz` on the notebook's
+own file, which already stores `goemo_mu`, `goemo_std` and `β`), which is what makes it possible to
+vectorise sentences that arrive later.
 
 ### Choosing β
 
@@ -90,16 +97,72 @@ a few split or merge differently.
 
 ![Custom vs sklearn](figures/custom_vs_sklearn_confusion.png)
 
-## 6. Use on new data
+## 6. Clusters as new labels, and held-out evaluation (`mhcluster.model`, `mhcluster.evaluate`)
 
-Test sentences are assigned to the nearest centroid by cosine similarity, and the nearest
-training sentences of that cluster are retrieved as neighbours to interpret it.
+The K = 15 clusters become the new labels C0..C14. A new sentence follows the training path:
+`clean_text` → E5 + GoEmotions → `HybridEncoder` (train statistics) → nearest centroid by cosine
+similarity (`ClusterModel.predict`). The nearest training sentences of that cluster are retrieved as
+neighbours to interpret it.
+
+The test split (5,736 sentences) is assigned to the **train** centroids; nothing is refitted on it:
+
+| Check | Result |
+|---|---|
+| Silhouette / Davies–Bouldin on test | 0.567 / 0.563 (train: 0.569 / 0.553) |
+| Mean similarity to the assigned centroid | 0.842 test · 0.843 train |
+| Empty clusters on test | 0 |
+| Cluster shares train vs test (Jensen–Shannon distance) | 0.023 |
+| Clusters vs task folder, test (purity / ARI / NMI) | 0.47 / 0.010 / 0.015 |
+
+![Shares](figures/test_cluster_shares.png)
+
+The geometry generalises: test points sit as close to the train centroids as train points do.
+
+The near-zero agreement with the *task folder* is expected: the folder (Ansiedad / Depresion / TCA) is the
+task a user belongs to, and **every folder mixes cases and controls** (`gold_a.txt`: 1 = case, 0 = control).
+The clusters are ways of speaking, not disorders. What matters is their relation to case vs control, §7.
+
+## 7. Naming the clusters and moving from sentences to people (`mhcluster.naming`, `mhcluster.users`)
+
+**Naming.** For each cluster: distinctive words (class-based TF-IDF, `ctfidf_keywords`), the emotions it
+expresses above the corpus average (`emotion_signature`) and its most typical sentences. The 15 names are in
+`docs/cluster_names.json` and group into four families: negative affect, positive affect, questions & doubt,
+and narrative / agreement / support. The clusters turn out to be **communicative functions with an emotional
+tone**, not topics, which is why they do not match the task folders.
+
+**From sentences to users.** The profile of a user is the share of their sentences in each cluster
+(`cluster_profiles`). Evaluated against `gold_a` (case / control), never used to build the clusters:
+
+| Task | Profile of 15 (5x5-fold CV by user) | Official Train→Test | 796-d mean vector (Train→Test) |
+|---|---|---|---|
+| Depression (335 users) | AUC 0.82 | 0.84 | 0.92 |
+| Eating disorders (335) | 0.79 | 0.77 | 0.99 |
+| Anxiety (150, Test only) | 0.84 | — | 0.89 (CV) |
+
+![Risk markers](figures/risk_markers.png)
+
+Per-cluster AUC with bootstrap CIs: *Sadness & emotional pain* is the strongest depression marker (0.79),
+*Anxiety & fear* the strongest anxiety marker (0.87) and the top marker overall for eating disorders (0.68, then
+*Sadness* and *Help & mutual support*). Controls over-use *Everyday chat*, *Greetings & joyful emojis* and
+*Questions to the group*.
+
+**Early detection.** Using only the first *n* sentences of each user in chronological order:
+
+![Early detection](figures/early_detection.png)
+
+Depression reaches AUC 0.79 with 12 sentences; anxiety 0.74 with 12 and 0.84 with all; eating disorders need
+about 30 sentences to pass 0.75.
+
+**Interpretable vs accurate.** The 15-number profile is deliberately coarse: every coordinate has a name. The
+full vector is more accurate but mixes topic (food, weight, sport) with style and possibly corpus construction,
+and cannot be explained. `docs/atlas.html` lets you explore both views (map, markers, curve, per-person heatmap).
 
 ## Limitations
 
 - Internal indices measure geometry, not whether topics are meaningful. Cluster interpretation
   was qualitative.
-- Disorder labels were not used for training and were not evaluated as ground truth.
+- Case/control labels were not used to form the clusters, only to evaluate them (§7). Cases and controls of a task may come from different communities, so AUC can partly reflect how the corpus was assembled, especially with the full 796-d vector (0.99 on eating disorders).
+- Only 820 users (150 for anxiety): confidence intervals are wide. The clusters were fitted on the sentences of all users (no labels), so they have seen the text of the evaluation users, though never their labels.
 - Silhouette needs an `n × n` distance matrix (about 4 GB in float64 for 23k points).
 - Results come from one random seed per configuration.
 - Not a clinical tool; clusters are language patterns, not diagnoses.

@@ -1,0 +1,112 @@
+{
+  "families": {
+    "neg": {
+      "es": "Afecto negativo",
+      "en": "Negative affect"
+    },
+    "pos": {
+      "es": "Afecto positivo",
+      "en": "Positive affect"
+    },
+    "q": {
+      "es": "Preguntas y dudas",
+      "en": "Questions & doubt"
+    },
+    "neu": {
+      "es": "Relato, acuerdo y apoyo",
+      "en": "Narrative, agreement & support"
+    }
+  },
+  "clusters": {
+    "0": {
+      "es": "Acuerdo y opinión",
+      "en": "Agreement & opinion",
+      "family": "neu",
+      "description": "Asentir y opinar: «claro», «tienes razón», «creo que». Tono neutro y de aprobación."
+    },
+    "1": {
+      "es": "Sorpresa y novedad",
+      "en": "Surprise & novelty",
+      "family": "q",
+      "description": "Reacciones de sorpresa y primeras veces: «wow», «nunca había…», «qué raro»."
+    },
+    "2": {
+      "es": "Charla cotidiana y cuerpo",
+      "en": "Everyday chat & body",
+      "family": "neu",
+      "description": "El grupo más grande: conversación neutra del día a día, con peso, medidas, rutina y comida."
+    },
+    "3": {
+      "es": "Preguntas al grupo",
+      "en": "Questions to the group",
+      "family": "q",
+      "description": "Preguntar y pedir información: «¿alguien sabe…?», «¿cómo lo haces?», «¿de dónde eres?»."
+    },
+    "4": {
+      "es": "Tristeza y dolor emocional",
+      "en": "Sadness & emotional pain",
+      "family": "neg",
+      "description": "Tristeza, culpa, pérdida y dolor: «me siento mal», «me duele», «mi vida es…». Frases largas."
+    },
+    "5": {
+      "es": "Deseo y esperanza",
+      "en": "Wishes & hope",
+      "family": "pos",
+      "description": "Querer, esperar y desear mejorar: «ojalá», «espero», «necesito», «quisiera»."
+    },
+    "6": {
+      "es": "Relato personal",
+      "en": "Personal story",
+      "family": "neu",
+      "description": "Contar la propia historia en el tiempo: «hace años», «hoy», «nunca»; reconocimiento y balance."
+    },
+    "7": {
+      "es": "Ansiedad y miedo",
+      "en": "Anxiety & fear",
+      "family": "neg",
+      "description": "Miedo, pánico, nervios y síntomas: «ansiedad», «me da miedo», «horrible». Las frases más largas."
+    },
+    "8": {
+      "es": "Negación y rechazo",
+      "en": "Denial & rejection",
+      "family": "neg",
+      "description": "Negar y rechazar: «tampoco», «nadie», «no quiero». Desaprobación y fastidio."
+    },
+    "9": {
+      "es": "Duda y confusión",
+      "en": "Doubt & confusion",
+      "family": "q",
+      "description": "No entender o dudar: «no entiendo», «qué pasa», «no sé cómo»."
+    },
+    "10": {
+      "es": "Elogio y ánimo",
+      "en": "Praise & encouragement",
+      "family": "pos",
+      "description": "Valorar y animar: «genial», «eres fuerte», «muy bueno». Admiración, orgullo, alegría."
+    },
+    "11": {
+      "es": "Ayuda y apoyo mutuo",
+      "en": "Help & mutual support",
+      "family": "neu",
+      "description": "Aconsejar y acompañar: «ayudar», «puedes», «ve al médico». Cuidado y alivio."
+    },
+    "12": {
+      "es": "Saludos y alegría con emojis",
+      "en": "Greetings & joyful emojis",
+      "family": "pos",
+      "description": "Saludos y emojis felices: «buenos días», «feliz», caritas y corazones."
+    },
+    "13": {
+      "es": "Risas y gratitud",
+      "en": "Laughter & gratitude",
+      "family": "pos",
+      "description": "«jajaja» y «gracias»: diversión y agradecimiento."
+    },
+    "14": {
+      "es": "Enfado y malestar",
+      "en": "Anger & annoyance",
+      "family": "neg",
+      "description": "Enfado, insultos y quejas: «mierda», «joder», «lo peor». Fastidio y asco."
+    }
+  }
+}

@@ -1,0 +1,350 @@
+{
+ "topics": {
+  "1": {
+   "es": "Pedir hablar por privado",
+   "theme": "Comunidad"
+  },
+  "4": {
+   "es": "Emoji bíceps 💪 (piel)",
+   "theme": "Deporte"
+  },
+  "5": {
+   "es": "Emoji bíceps 💪",
+   "theme": "Deporte"
+  },
+  "6": {
+   "es": "Clima: frío y calor",
+   "theme": "Vida diaria"
+  },
+  "7": {
+   "es": "Estudios y trabajo",
+   "theme": "Vida diaria"
+  },
+  "8": {
+   "es": "«Depende…»",
+   "theme": "Conversación"
+  },
+  "9": {
+   "es": "Pueblos y comida local",
+   "theme": "Vida diaria"
+  },
+  "10": {
+   "es": "Familia y pareja",
+   "theme": "Vida diaria"
+  },
+  "11": {
+   "es": "Horarios: mañana y tarde",
+   "theme": "Vida diaria"
+  },
+  "12": {
+   "es": "Médicos y urgencias",
+   "theme": "Salud y tratamiento"
+  },
+  "13": {
+   "es": "Buscar con quién hablar",
+   "theme": "Comunidad"
+  },
+  "14": {
+   "es": "Telegram, WhatsApp y grupos",
+   "theme": "Comunidad"
+  },
+  "15": {
+   "es": "Grupos activos",
+   "theme": "Comunidad"
+  },
+  "16": {
+   "es": "Admins y entrar al grupo",
+   "theme": "Comunidad"
+  },
+  "17": {
+   "es": "Dormir y noche",
+   "theme": "Vida diaria"
+  },
+  "18": {
+   "es": "Humor «xdd»",
+   "theme": "Conversación"
+  },
+  "19": {
+   "es": "Ayuda y amistad",
+   "theme": "Comunidad"
+  },
+  "20": {
+   "es": "Mente ocupada",
+   "theme": "Emociones"
+  },
+  "21": {
+   "es": "Corazones y cariño ❤️",
+   "theme": "Emociones"
+  },
+  "22": {
+   "es": "Beber agua",
+   "theme": "Cuerpo y comida"
+  },
+  "23": {
+   "es": "Calma y tranquilidad",
+   "theme": "Emociones"
+  },
+  "24": {
+   "es": "Calorías y dieta",
+   "theme": "Cuerpo y comida"
+  },
+  "25": {
+   "es": "Comida y hambre",
+   "theme": "Cuerpo y comida"
+  },
+  "26": {
+   "es": "Dieta y peso: dudas",
+   "theme": "Cuerpo y comida"
+  },
+  "27": {
+   "es": "Emoji sudor frío",
+   "theme": "Emociones"
+  },
+  "28": {
+   "es": "Atracones y vómito",
+   "theme": "Cuerpo y comida"
+  },
+  "29": {
+   "es": "Lo difícil de la vida",
+   "theme": "Emociones"
+  },
+  "30": {
+   "es": "Suplementos: creatina y proteína",
+   "theme": "Deporte"
+  },
+  "31": {
+   "es": "Kilos perdidos",
+   "theme": "Cuerpo y comida"
+  },
+  "32": {
+   "es": "Peso y meta",
+   "theme": "Cuerpo y comida"
+  },
+  "33": {
+   "es": "Peso meta y lenguaje «Ana»",
+   "theme": "Cuerpo y comida"
+  },
+  "34": {
+   "es": "Vídeos y enlaces",
+   "theme": "Comunidad"
+  },
+  "35": {
+   "es": "Ayuno y calorías",
+   "theme": "Cuerpo y comida"
+  },
+  "36": {
+   "es": "Alimentos: avena, pan, fruta",
+   "theme": "Cuerpo y comida"
+  },
+  "37": {
+   "es": "Rutinas de gimnasio",
+   "theme": "Deporte"
+  },
+  "38": {
+   "es": "Ir al gimnasio",
+   "theme": "Deporte"
+  },
+  "39": {
+   "es": "Emociones negativas mezcladas",
+   "theme": "Emociones"
+  },
+  "40": {
+   "es": "Emoji señal 👆",
+   "theme": "Emociones"
+  },
+  "41": {
+   "es": "De qué país eres",
+   "theme": "Vida diaria"
+  },
+  "42": {
+   "es": "Gustos: anime y series",
+   "theme": "Vida diaria"
+  },
+  "43": {
+   "es": "Emoji miedo 😨",
+   "theme": "Emociones"
+  },
+  "44": {
+   "es": "Síntomas físicos: pecho y cabeza",
+   "theme": "Salud y tratamiento"
+  },
+  "45": {
+   "es": "Emoji guiño 😜",
+   "theme": "Emociones"
+  },
+  "46": {
+   "es": "Malestar, atracones y ganas de morir",
+   "theme": "Emociones"
+  },
+  "47": {
+   "es": "«Me siento horrible»",
+   "theme": "Emociones"
+  },
+  "48": {
+   "es": "«No entiendo»",
+   "theme": "Conversación"
+  },
+  "49": {
+   "es": "Tristeza y depresión",
+   "theme": "Emociones"
+  },
+  "50": {
+   "es": "Triste y feliz con ansiedad",
+   "theme": "Emociones"
+  },
+  "51": {
+   "es": "¿De dónde eres?",
+   "theme": "Conversación"
+  },
+  "52": {
+   "es": "Emoji tristeza 😢",
+   "theme": "Emociones"
+  },
+  "53": {
+   "es": "Emojis triste/feliz",
+   "theme": "Emociones"
+  },
+  "54": {
+   "es": "Emoji alegría 😊",
+   "theme": "Emociones"
+  },
+  "55": {
+   "es": "Negación: nunca, nadie",
+   "theme": "Conversación"
+  },
+  "56": {
+   "es": "Risas coloquiales",
+   "theme": "Conversación"
+  },
+  "57": {
+   "es": "Edad y tiempo",
+   "theme": "Conversación"
+  },
+  "58": {
+   "es": "«¿A qué te refieres?»",
+   "theme": "Conversación"
+  },
+  "59": {
+   "es": "«Hola, ¿cómo estás?»",
+   "theme": "Conversación"
+  },
+  "60": {
+   "es": "Avisar y aclarar",
+   "theme": "Conversación"
+  },
+  "61": {
+   "es": "Insultos y enfado",
+   "theme": "Emociones"
+  },
+  "62": {
+   "es": "Ganas de vivir y mejorar",
+   "theme": "Emociones"
+  },
+  "63": {
+   "es": "«Mira esto»",
+   "theme": "Comunidad"
+  },
+  "64": {
+   "es": "Jerga coloquial",
+   "theme": "Conversación"
+  },
+  "65": {
+   "es": "Risas y tacos",
+   "theme": "Conversación"
+  },
+  "66": {
+   "es": "Bienvenida a nuevos",
+   "theme": "Comunidad"
+  },
+  "67": {
+   "es": "Buenos días y buenas noches",
+   "theme": "Conversación"
+  },
+  "68": {
+   "es": "Valorar: «buena pinta»",
+   "theme": "Conversación"
+  },
+  "69": {
+   "es": "Acuerdo: «claro, cierto»",
+   "theme": "Conversación"
+  },
+  "70": {
+   "es": "Gracias por los consejos",
+   "theme": "Comunidad"
+  },
+  "71": {
+   "es": "Deseos de mejoría",
+   "theme": "Comunidad"
+  },
+  "72": {
+   "es": "Hablar de la depresión",
+   "theme": "Salud y tratamiento"
+  },
+  "73": {
+   "es": "Psicólogos y psiquiatras",
+   "theme": "Salud y tratamiento"
+  },
+  "74": {
+   "es": "Ataques de pánico",
+   "theme": "Salud y tratamiento"
+  },
+  "75": {
+   "es": "Vivir con ansiedad",
+   "theme": "Salud y tratamiento"
+  },
+  "76": {
+   "es": "Pastillas y ansiolíticos",
+   "theme": "Salud y tratamiento"
+  },
+  "77": {
+   "es": "Vida y personas",
+   "theme": "Emociones"
+  },
+  "78": {
+   "es": "Pareja y casa",
+   "theme": "Vida diaria"
+  }
+ },
+ "tones": [
+  "Neutral",
+  "Tristeza y duelo",
+  "Alegría y admiración",
+  "Curiosidad y confusión",
+  "Aprobación",
+  "Gratitud",
+  "Cuidado y ánimo",
+  "Comprensión y sorpresa",
+  "Diversión y risa",
+  "Desaprobación y enfado"
+ ],
+ "archetypes": [
+  {
+   "es": "Los agradecidos y bromistas",
+   "desc": "Se ríen y dan las gracias"
+  },
+  {
+   "es": "Los cálidos",
+   "desc": "Saludan, animan y ayudan"
+  },
+  {
+   "es": "Los conversadores de fondo",
+   "desc": "Charla cotidiana, mucho volumen"
+  },
+  {
+   "es": "Los autores de textos largos",
+   "desc": "Muy pocos mensajes, larguísimos"
+  },
+  {
+   "es": "Los que se desahogan de noche",
+   "desc": "Tristeza y dolor, de madrugada"
+  },
+  {
+   "es": "Los que preguntan",
+   "desc": "Preguntas al grupo, poco que contar"
+  },
+  {
+   "es": "Los que cuentan su miedo",
+   "desc": "Ansiedad y miedo, mensajes largos"
+  }
+ ]
+}

@@ -61,6 +61,30 @@ def load_corpus(root: str | Path) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["label", "subset", "subject", "id_message", "date", "message"])
 
 
+def load_gold(root: str | Path) -> pd.DataFrame:
+    """Per-user ground truth: ``root/<label>/<subset>/Gold/gold_a.txt`` (case=1 / control=0) and
+    ``gold_b.txt`` (a 0..1 severity / confidence score). Columns: label, subset, subject, case, severity."""
+    root = Path(root)
+    frames = []
+    for ga in sorted(root.glob("*/*/Gold/gold_a.txt")):
+        a = pd.read_csv(ga).rename(columns={"Subject": "subject", "label": "case"})
+        gb = ga.with_name("gold_b.txt")
+        if gb.exists():
+            a = a.merge(pd.read_csv(gb).rename(columns={"Subject": "subject", "label": "severity"}),
+                        on="subject", how="left")
+        else:
+            a["severity"] = np.nan
+        a["label"], a["subset"] = ga.parts[-4], ga.parts[-3]
+        frames.append(a[["label", "subset", "subject", "case", "severity"]])
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
+        columns=["label", "subset", "subject", "case", "severity"])
+
+
+def attach_gold(df: pd.DataFrame, root: str | Path) -> pd.DataFrame:
+    """Add ``case`` / ``severity`` to a frame with label, subset and subject columns."""
+    return df.merge(load_gold(root), on=["label", "subset", "subject"], how="left")
+
+
 # --------------------------------------------------------------------------- emoji phrases
 def _tokenize(text: str) -> list[str]:
     return _TOKEN_RE.findall(str(text).lower())
@@ -158,7 +182,8 @@ def clean_corpus(df_raw: pd.DataFrame, min_len: int = MIN_LEN, seg_threshold: in
                  min_emoji_count: int = 1) -> pd.DataFrame:
     """Clean, segment and de-duplicate a raw corpus (output of :func:`load_corpus`)."""
     emoji_map = build_emoji_map(df_raw["message"].astype(str), min_count=min_emoji_count)
-    keep = [c for c in ("label", "subset", "subject", "id_message", "date") if c in df_raw.columns]
+    keep = [c for c in ("label", "subset", "subject", "id_message", "date", "case", "severity")
+            if c in df_raw.columns]
     rows = []
     for rec in df_raw.to_dict("records"):
         cleaned = clean_text(rec["message"], emoji_map)

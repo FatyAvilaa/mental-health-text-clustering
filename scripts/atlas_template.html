@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas del lenguaje en salud mental</title>
+<style>
+:root{
+  color-scheme:light;
+  --surface:#ffffff; --panel:#f5f6f8; --text:#191919; --text2:#666666; --grid:#e3e3e3; --line:#d4d4d4;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --neutral:#a3a3a3; --violet:#6a4ce2;
+  --pos:#ec4647; --neg:#257de0; --mid:#efefef;
+  --seq-lo:#eaf3fe; --seq-hi:#0e3d7e; --faint:#d9d9d9;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --surface:#191919; --panel:#222427; --text:#efefef; --text2:#9c9c9c; --grid:#333333; --line:#444444;
+    --blue:#338ced; --orange:#e76624; --aqua:#00a888; --neutral:#6b6b6b; --violet:#9887ef;
+    --pos:#eb6263; --neg:#338ced; --mid:#383838;
+    --seq-lo:#262c34; --seq-hi:#84b9f3; --faint:#3a3a3a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface:#191919; --panel:#222427; --text:#efefef; --text2:#9c9c9c; --grid:#333333; --line:#444444;
+  --blue:#338ced; --orange:#e76624; --aqua:#00a888; --neutral:#6b6b6b; --violet:#9887ef;
+  --pos:#eb6263; --neg:#338ced; --mid:#383838;
+  --seq-lo:#262c34; --seq-hi:#84b9f3; --faint:#3a3a3a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--text2);max-width:760px;margin:0}
+.theme{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0 8px}
+.tile{background:var(--panel);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.tile span{color:var(--text2);font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:22px 0 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--text2);font:inherit;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--blue);font-weight:600}
+nav button:focus-visible,.theme:focus-visible,.seg button:focus-visible,.item:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section{display:none;padding-top:18px}
+section.on{display:block}
+h2{font-size:19px;margin:0 0 4px}
+.lead{color:var(--text2);margin:0 0 14px;max-width:820px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 12px}
+.seg button{background:var(--surface);color:var(--text);border:0;border-right:1px solid var(--line);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--panel);font-weight:600;box-shadow:inset 0 -2px 0 var(--blue)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}
+@media (max-width:860px){.mapgrid{grid-template-columns:1fr}}
+.canvaswrap{position:relative;background:var(--panel);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%}
+.list{display:flex;flex-direction:column;gap:2px;max-height:560px;overflow:auto}
+.item{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;background:none;border:0;color:var(--text);font:inherit;font-size:13px;text-align:left;width:100%}
+.item:hover,.item[aria-pressed="true"]{background:var(--panel)}
+.item[aria-pressed="true"]{font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.item .pc{margin-left:auto;color:var(--text2);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text);margin:8px 0 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:10px}
+.card{background:var(--panel);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card .meta{color:var(--text2);font-size:12.5px;margin-bottom:8px}
+.card p{margin:6px 0;font-size:13.5px}
+.card .k{color:var(--text2)}
+.lift{display:grid;grid-template-columns:62px 1fr 44px;gap:6px;align-items:center;font-size:12px;margin-top:3px}
+.card h4{margin:0 0 2px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--surface);font-size:12px}
+.card>.bar{height:8px;background:var(--grid);border-radius:4px;position:relative;margin-top:8px}.card>.bar i{position:absolute;left:0;top:0;height:8px;border-radius:4px}
+td .bar{height:8px;background:var(--grid);border-radius:4px;position:relative;min-width:80px}td .bar i{position:absolute;left:0;top:0;height:8px;border-radius:4px}
+.dv{height:10px;position:relative;background:var(--grid);border-radius:5px}.dv i{position:absolute;top:0;height:10px;border-radius:5px}
+.lift .bar{height:8px;background:var(--grid);border-radius:4px;position:relative}
+.lift .bar i{position:absolute;top:0;height:8px;border-radius:4px}
+.lift .bar u{position:absolute;left:50%;top:-2px;width:1px;height:12px;background:var(--text2)}
+svg text{fill:var(--text);font-family:inherit}
+svg .t2{fill:var(--text2)}
+.tip{position:fixed;z-index:10;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:280px;display:none}
+.tip b{display:block;margin-bottom:2px}
+table{border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td{padding:5px 10px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+details{margin:10px 0;color:var(--text2);font-size:13px}
+summary{cursor:pointer}
+.note{background:var(--panel);border-left:3px solid var(--blue);border-radius:6px;padding:10px 14px;font-size:13.5px;margin:12px 0;max-width:860px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+footer{margin-top:34px;color:var(--text2);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Atlas del lenguaje en salud mental</h1>
+    <p class="sub">Un clustering sin etiquetas descubrió 15 maneras de hablar en chats de apoyo en español. Aquí se nombran, se miran en un mapa y se comprueba si <b>el perfil de una persona</b> en esos 15 clústeres revela que tiene (o no) el trastorno.</p>
+  </div>
+  <button class="theme" id="themeBtn" aria-label="Cambiar tema claro u oscuro">Tema</button>
+</header>
+<div class="tiles" id="tiles"></div>
+<nav role="tablist" id="tabs"></nav>
+
+<section id="s-map">
+  <h2>Mapa de frases</h2>
+  <p class="lead">Cada punto es una frase (23.011 de entrenamiento, proyectadas en 2D con UMAP a partir del vector híbrido semántica + emociones). Toca un clúster de la lista para aislarlo.</p>
+  <div class="seg" role="group" aria-label="Colorear por" id="modeSeg"></div>
+  <div class="mapgrid">
+    <div><div class="canvaswrap"><canvas id="map"></canvas></div><div class="legend" id="mapLegend"></div></div>
+    <div class="list" id="mapList"></div>
+  </div>
+</section>
+
+<section id="s-cards">
+  <h2>Los 15 modos de hablar</h2>
+  <p class="lead">Los clústeres no son temas: son <b>funciones comunicativas con un tono emocional</b> (preguntar, asentir, desear, reír, sentir miedo…). La barra muestra cuánto más (o menos) frecuente es cada uno en el lenguaje de personas con el trastorno que en el de controles; 1,0× es lo esperado.</p>
+  <div class="seg" role="group" aria-label="Ordenar" id="sortSeg"></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="s-risk">
+  <h2>¿Qué clústeres separan a casos de controles?</h2>
+  <p class="lead">Para cada persona se calcula qué proporción de sus frases cae en cada clúster. El <b>AUC</b> de esa proporción mide si el clúster es más frecuente en casos (&gt; 0,5) o en controles (&lt; 0,5); 0,5 es azar. Las líneas son intervalos de confianza al 95 %.</p>
+  <div id="riskChart"></div>
+  <div class="note" id="riskNote"></div>
+  <details><summary>Ver como tabla</summary><div id="riskTable"></div></details>
+</section>
+
+<section id="s-early">
+  <h2>Detección temprana</h2>
+  <p class="lead">¿Cuántas frases hacen falta? Se usa solo el principio (cronológico) del historial de cada persona y se mide el AUC con validación cruzada por usuario.</p>
+  <div id="earlyChart"></div>
+  <h3 style="font-size:15px;margin:18px 0 0">Interpretable frente a máxima precisión</h3>
+  <div id="accTable"></div>
+  <div class="note" id="accNote"></div>
+  <details><summary>Ver curva como tabla</summary><div id="earlyTable"></div></details>
+</section>
+
+<section id="s-fp">
+  <h2>La huella de cada persona</h2>
+  <p class="lead">Cada fila es una persona; cada columna, un clúster (intensidad = cuánto de su lenguaje cae ahí, relativo a ese clúster). Las filas están ordenadas por el riesgo que estima el modelo <b>sin haber visto a esa persona</b> (validación cruzada).</p>
+  <div class="seg" role="group" aria-label="Tarea" id="fpSeg"></div>
+  <div id="fpStat" style="margin:0 0 8px;color:var(--text2)"></div>
+  <div class="canvaswrap"><canvas id="fp"></canvas></div>
+  <div class="legend"><span><i style="background:var(--violet)"></i>caso</span><span><i style="background:var(--aqua)"></i>control</span><span>Banda izquierda: etiqueta real · banda derecha: riesgo estimado</span></div>
+</section>
+
+<section id="s-disc">
+  <h2>Descubrimientos sin etiquetas</h2>
+  <p class="lead">Aquí no se clasifica nada: se buscan patrones. <b>De qué se habla</b> (temas) separado de <b>cómo se dice</b> (tono), los <b>tipos de personas</b> y cómo se encadenan los patrones en el <b>tiempo</b>.</p>
+  <div class="seg" role="group" aria-label="Vista" id="discSeg"></div>
+  <div id="discBody" style="margin-top:14px"></div>
+</section>
+
+<section id="s-how">
+  <h2>Cómo leer esto, y sus límites</h2>
+  <div class="cols2">
+    <div>
+      <h3 style="font-size:15px">Qué se hizo</h3>
+      <p>Cada frase se convierte en un vector híbrido (embedding semántico E5 de 768 dimensiones + 28 probabilidades de emociones GoEmotions). Un K-Means escrito desde cero (distancia coseno) encontró 15 grupos <b>sin usar ninguna etiqueta</b>. Después se les puso nombre mirando sus palabras distintivas, su perfil emocional y sus frases más típicas.</p>
+      <p>Con esos clústeres, cada persona queda resumida por 15 números. Esas etiquetas de caso/control (fichero <code>gold</code>) solo se usan para evaluar, nunca para formar los clústeres.</p>
+    </div>
+    <div>
+      <h3 style="font-size:15px">Qué no es</h3>
+      <ul>
+        <li><b>No es una herramienta clínica ni diagnostica.</b> Describe patrones de lenguaje en un corpus concreto.</li>
+        <li>Los casos y controles de cada tarea pueden venir de comunidades de chat distintas: parte del AUC puede reflejar cómo se armó el corpus, sobre todo en TCA con el vector completo.</li>
+        <li>Hay pocas personas (820 en total; 150 en ansiedad): los intervalos son amplios.</li>
+        <li>El K-Means se ajustó con frases de todas las personas (sin etiquetas); la validación por usuario no tiene fuga de etiquetas, pero los clústeres sí «vieron» el texto de todos.</li>
+        <li>Este archivo no contiene mensajes: solo cifras agregadas, nombres de clústeres y palabras genéricas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<footer>Proyecto de Minería de Datos · UPV/EHU. Datos del corpus de chats en español sobre depresión, TCA y ansiedad (no redistribuido). Código: paquete <code>mhcluster</code>.</footer>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+/*__DATA__*/
+</script>
+<script>
+(function(){
+const CL=DATA.clusters, K=CL.length, FAM=DATA.meta.families, TASKS=['Depresion','TCA','Ansiedad'];
+const TES={Depresion:'Depresión',TCA:'TCA',Ansiedad:'Ansiedad'};
+const FAMKEYS=['neg','pos','q','neu'];
+const FAMVAR={neg:'--orange',pos:'--blue',q:'--aqua',neu:'--neutral'};
+const TASKVAR={Depresion:'--blue',TCA:'--orange',Ansiedad:'--aqua'};
+const $=s=>document.querySelector(s);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f2=(x,d=2)=>x.toFixed(d).replace('.',',');
+const pct=(x,d=1)=>(x*100).toFixed(d).replace('.',',')+' %';
+const fam=c=>CL[c].family;
+const famCol=c=>css(FAMVAR[fam(c)]);
+const tip=$('#tip');
+function showTip(html,e){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none';}
+function hex(c){c=c.replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16));}
+function lerp(a,b,t){const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
+const base=t=>DATA.meta.tasks[t];
+
+/* ---------- tiles ---------- */
+const bestAuc=Math.max(...TASKS.map(t=>DATA.cv[t].profile15.mean));
+$('#tiles').innerHTML=[
+ [DATA.meta.sentences.toLocaleString('es'),'frases limpias'],
+ [DATA.meta.users,'personas (casos y controles)'],
+ [K,'clústeres con nombre, sin etiquetas'],
+ ['AUC '+f2(DATA.cv.Ansiedad.profile15.mean),'ansiedad con solo 15 números por persona'],
+ ['AUC '+f2(DATA.early.Depresion.auc[DATA.early.Depresion.n.indexOf(12)]),'depresión con solo 12 frases']
+].map(([b,s])=>`<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
+
+/* ---------- tabs ---------- */
+const TABS=[['map','Mapa'],['cards','Los 15 clústeres'],['risk','Casos vs controles'],['early','Detección temprana'],['fp','Huellas de usuarios'],['disc','Descubrimientos'],['how','Cómo leerlo']];
+const RENDER={};
+function curTab(){const h=location.hash.replace('#t-','').replace('#','');return TABS.some(t=>t[0]===h)?h:'map';}
+if(/theme=(dark|light)/.test(location.search))document.documentElement.dataset.theme=location.search.match(/theme=(dark|light)/)[1];
+TABS.forEach(([id,l],i)=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('role','tab');b.dataset.id=id;
+  b.onclick=()=>go(id);$('#tabs').appendChild(b);});
+function go(id){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  history.replaceState(null,'','#t-'+id);hideTip();(RENDER[id]||(()=>{}))();}
+function seg(el,opts,cur,cb){el.innerHTML='';opts.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',k===cur);
+  b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');cb(k);};el.appendChild(b);});}
+
+/* ---------- MAP ---------- */
+const M=DATA.map;let mode='family',sel=null,mapPts=null,mapGrid=null,mapDims={};
+const cv=$('#map'),cx=cv.getContext('2d');
+function pctile(a,p){const s=Float64Array.from(a).sort();return s[Math.floor((s.length-1)*p)];}
+const bx=[pctile(M.x,.003),pctile(M.x,.997)],by=[pctile(M.y,.003),pctile(M.y,.997)];
+const med=(a)=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];};
+const cent=Array.from({length:K},(_,c)=>{const ix=[],iy=[];M.cluster.forEach((k,i)=>{if(k===c){ix.push(M.x[i]);iy.push(M.y[i]);}});return [med(ix),med(iy)];});
+function drawMap(){
+  const W=cv.parentElement.clientWidth,H=Math.round(W*0.68),dpr=devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const pad=14,sx=v=>pad+(v-bx[0])/(bx[1]-bx[0])*(W-2*pad),sy=v=>H-pad-(v-by[0])/(by[1]-by[0])*(H-2*pad);
+  const faint=css('--faint'),famC={};FAMKEYS.forEach(k=>famC[k]=css(FAMVAR[k]));
+  const clC=CL.map(c=>famC[c.family]),cViol=css('--violet'),cAqua=css('--aqua'),tC=TASKS.map(t=>css(TASKVAR[t]));
+  const ptColor=i=>mode==='family'?clC[M.cluster[i]]:mode==='case'?(M.case[i]?cViol:cAqua):tC[M.task[i]];
+  mapPts=new Float32Array(M.x.length*2);const cell=24,gw=Math.ceil(W/cell),grid=new Map();
+  for(let i=0;i<M.x.length;i++){const X=sx(M.x[i]),Y=sy(M.y[i]);mapPts[2*i]=X;mapPts[2*i+1]=Y;const g=Math.floor(X/cell)+gw*Math.floor(Y/cell);(grid.get(g)||grid.set(g,[]).get(g)).push(i);}
+  mapGrid={grid,cell,gw};mapDims={W,H};
+  // faint layer first, highlighted layer on top
+  for(let pass=0;pass<2;pass++){
+    cx.globalAlpha=pass===0?(sel===null?0.55:0.10):0.85;
+    for(let i=0;i<M.x.length;i++){const on=sel===null||M.cluster[i]===sel;if(pass===0&&sel!==null&&on)continue;if(pass===1&&sel===null)continue;
+      const col=(sel!==null&&!on)?faint:ptColor(i);if(cx.fillStyle!==col)cx.fillStyle=col;cx.beginPath();cx.arc(mapPts[2*i],mapPts[2*i+1],pass===1?1.9:1.45,0,6.283);cx.fill();}
+  }
+  cx.globalAlpha=1;
+  // direct labels with surface halo, greedy de-overlap by cluster size
+  cx.font='600 12px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  const boxes=[];const order=CL.map((c,i)=>i).sort((a,b)=>CL[b].n-CL[a].n);
+  order.forEach(c=>{if(sel!==null&&c!==sel)return;const t='C'+c+' '+CL[c].es;const w=cx.measureText(t).width+6,x=Math.max(w/2+4,Math.min(W-w/2-4,sx(cent[c][0]))),y=sy(cent[c][1]);
+    const bb=[x-w/2,y-9,x+w/2,y+9];if(boxes.some(o=>!(bb[2]<o[0]||bb[0]>o[2]||bb[3]<o[1]||bb[1]>o[3])))return;boxes.push(bb);
+    cx.lineWidth=4;cx.strokeStyle=css('--surface');cx.strokeText(t,x,y);cx.fillStyle=css('--text');cx.fillText(t,x,y);});
+}
+cv.addEventListener('mousemove',e=>{if(!mapGrid)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,{grid,cell,gw}=mapGrid;
+  let best=-1,bd=100;const gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const a=grid.get(gx+dx+gw*(gy+dy));if(!a)continue;for(const i of a){if(sel!==null&&M.cluster[i]!==sel)continue;const d=(mapPts[2*i]-x)**2+(mapPts[2*i+1]-y)**2;if(d<bd){bd=d;best=i;}}}
+  if(best<0){hideTip();return;}const c=M.cluster[best];
+  showTip(`<b>C${c} · ${CL[c].es}</b>${FAM[fam(c)].es}<br>${TES[TASKS[M.task[best]]]} · ${M.case[best]?'persona caso':'persona control'}`,e);});
+cv.addEventListener('mouseleave',hideTip);
+function mapLegend(){const L=$('#mapLegend');
+  if(mode==='family')L.innerHTML=FAMKEYS.map(k=>`<span><i style="background:var(${FAMVAR[k]})"></i>${FAM[k].es}</span>`).join('');
+  else if(mode==='case')L.innerHTML='<span><i style="background:var(--violet)"></i>frase de una persona caso</span><span><i style="background:var(--aqua)"></i>frase de una persona control</span>';
+  else L.innerHTML=TASKS.map(t=>`<span><i style="background:var(${TASKVAR[t]})"></i>${TES[t]}</span>`).join('');}
+function mapList(){const L=$('#mapList');L.innerHTML='';
+  FAMKEYS.forEach(fk=>{const h=document.createElement('div');h.className='t2';h.style.cssText='font-size:12px;color:var(--text2);margin:8px 8px 2px';h.textContent=FAM[fk].es;L.appendChild(h);
+    CL.filter(c=>c.family===fk).sort((a,b)=>b.n-a.n).forEach(c=>{const b=document.createElement('button');b.className='item';b.setAttribute('aria-pressed',sel===c.id);
+      b.innerHTML=`<span class="dot" style="background:var(${FAMVAR[fk]})"></span><span>C${c.id} ${c.es}</span><span class="pc">${pct(c.share,1)}</span>`;
+      b.onclick=()=>{sel=sel===c.id?null:c.id;mapList();drawMap();};L.appendChild(b);});});}
+seg($('#modeSeg'),[['family','Por familia'],['case','Caso / control'],['task','Por tarea']],mode,k=>{mode=k;mapLegend();drawMap();});
+RENDER.map=()=>{mapLegend();mapList();drawMap();};
+
+/* ---------- CARDS ---------- */
+let sortBy='size';
+const meanLift=c=>TASKS.reduce((s,t)=>s+c.lift[t],0)/3;
+function cards(){let a=CL.slice();
+  if(sortBy==='size')a.sort((x,y)=>y.n-x.n);else if(sortBy==='risk')a.sort((x,y)=>meanLift(y)-meanLift(x));else a.sort((x,y)=>FAMKEYS.indexOf(x.family)-FAMKEYS.indexOf(y.family)||y.n-x.n);
+  $('#cards').innerHTML=a.map(c=>{const lo=0.6,hi=1.8,pos=v=>Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100;
+    const rows=TASKS.map(t=>{const v=c.lift[t],p=pos(v),mid=pos(1);const l=Math.min(p,mid),w=Math.abs(p-mid);
+      return `<div class="lift"><span>${TES[t]}</span><div class="bar"><i style="left:${l}%;width:${w}%;background:var(${v>=1?'--pos':'--neg'})"></i><u style="left:${mid}%"></u></div><span style="text-align:right">${f2(v)}×</span></div>`;}).join('');
+    return `<article class="card"><h3><span class="dot" style="background:var(${FAMVAR[c.family]})"></span>C${c.id} · ${c.es}</h3>
+    <div class="meta">${FAM[c.family].es} · ${pct(c.share)} de las frases · ${c.users} personas · ${Math.round(c.mean_chars)} caracteres de media</div>
+    <p>${c.description}</p>
+    <p><span class="k">Palabras distintivas:</span> ${c.kw.join(', ')}</p>
+    <p><span class="k">Emociones que destacan:</span> ${c.emo.join(', ')}</p>
+    <div style="font-size:12px;color:var(--text2);margin-top:8px">Frecuencia en casos relativa a controles</div>${rows}</article>`;}).join('');}
+seg($('#sortSeg'),[['size','Por tamaño'],['risk','Por asociación con casos'],['family','Por familia']],sortBy,k=>{sortBy=k;cards();});
+RENDER.cards=cards;
+
+/* ---------- RISK MARKERS (diverging bars, shared row order) ---------- */
+function riskChart(){
+  const order=CL.map((c,i)=>i).sort((a,b)=>{const m=c=>TASKS.reduce((s,t)=>s+CL[c].auc[t].auc,0)/3;return m(b)-m(a);});
+  const host=$('#riskChart'),W=Math.min(1080,host.clientWidth||1000),lab=Math.min(210,W*0.24),gap=18,pw=(W-lab-gap*2-10)/3,rh=26,top=34,H=top+K*rh+34;
+  const lo=0.22,hi=0.95,X=(v,p)=>lab+p*(pw+gap)+(v-lo)/(hi-lo)*pw;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AUC de cada clúster para separar casos de controles, por tarea">`;
+  TASKS.forEach((t,p)=>{const x0=X(lo,p),x1=X(hi,p);
+    s+=`<text x="${x0}" y="16" font-size="13" font-weight="600">${TES[t]}</text><text x="${x0}" y="30" font-size="11" class="t2">${base(t).cases} casos · ${base(t).users-base(t).cases} controles</text>`;
+    [0.3,0.5,0.7,0.9].forEach(v=>{s+=`<line x1="${X(v,p)}" x2="${X(v,p)}" y1="${top}" y2="${top+K*rh}" stroke="var(--grid)" stroke-width="${v===0.5?1.5:1}"/><text x="${X(v,p)}" y="${top+K*rh+16}" font-size="10.5" text-anchor="middle" class="t2">${f2(v,1)}</text>`;});
+    s+=`<text x="${X(0.5,p)}" y="${top+K*rh+30}" font-size="10.5" text-anchor="middle" class="t2">azar</text>`;
+    order.forEach((c,i)=>{const a=CL[c].auc[t],y=top+i*rh+rh/2,x5=X(0.5,p),xv=X(a.auc,p),w=Math.abs(xv-x5),col=a.auc>=0.5?'var(--pos)':'var(--neg)';
+      const path=a.auc>=0.5?`M${x5},${y-6}h${Math.max(0,w-3)}a3,3 0 0 1 3,3v6a3,3 0 0 1 -3,3h${-Math.max(0,w-3)}z`:`M${x5},${y-6}h${-Math.max(0,w-3)}a3,3 0 0 0 -3,3v6a3,3 0 0 0 3,3h${Math.max(0,w-3)}z`;
+      s+=`<path d="${path}" fill="${col}"/><line x1="${X(a.lo,p)}" x2="${X(a.hi,p)}" y1="${y}" y2="${y}" stroke="var(--text)" stroke-width="1.3" opacity=".75"/>`;
+      s+=`<rect x="${x0}" y="${y-rh/2}" width="${x1-x0}" height="${rh}" fill="transparent" data-c="${c}" data-t="${t}" class="hit"/>`;});});
+  order.forEach((c,i)=>{const y=top+i*rh+rh/2;s+=`<circle cx="8" cy="${y}" r="4.5" fill="var(${FAMVAR[fam(c)]})"/><text x="18" y="${y+4}" font-size="12.5">C${c} ${CL[c].es}</text>`;});
+  s+='</svg>';host.innerHTML=s;
+  host.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const c=+r.dataset.c,t=r.dataset.t,a=CL[c].auc[t];
+    showTip(`<b>C${c} · ${CL[c].es}</b>${TES[t]}: AUC ${f2(a.auc)} (IC 95 % ${f2(a.lo)}–${f2(a.hi)})<br>${a.auc>=0.5?'Más frecuente en casos':'Más frecuente en controles'}`,e);};r.onmouseleave=hideTip;});
+  const top3=t=>order.slice().sort((a,b)=>CL[b].auc[t].auc-CL[a].auc[t].auc)[0];
+  $('#riskNote').innerHTML=`<b>Lectura.</b> El clúster que más separa depresión es <b>${CL[top3('Depresion')].es}</b> (AUC ${f2(CL[top3('Depresion')].auc.Depresion.auc)}); en ansiedad es <b>${CL[top3('Ansiedad')].es}</b> (AUC ${f2(CL[top3('Ansiedad')].auc.Ansiedad.auc)}); en TCA, <b>${CL[top3('TCA')].es}</b>. Nadie le dijo al algoritmo qué buscar: son los grupos que salieron solos. En controles destacan la charla cotidiana, los saludos con emojis y las preguntas al grupo.`;
+  $('#riskTable').innerHTML='<table><tr><th>Clúster</th>'+TASKS.map(t=>`<th>${TES[t]} AUC (IC 95 %)</th>`).join('')+'</tr>'+order.map(c=>`<tr><td>C${c} ${CL[c].es}</td>`+TASKS.map(t=>{const a=CL[c].auc[t];return `<td>${f2(a.auc)} (${f2(a.lo)}–${f2(a.hi)})</td>`;}).join('')+'</tr>').join('')+'</table>';
+}
+RENDER.risk=riskChart;
+
+/* ---------- EARLY DETECTION (line + crosshair) ---------- */
+function early(){
+  const host=$('#earlyChart'),W=Math.min(980,host.clientWidth||900),H=Math.round(W*0.46),m={l:52,r:96,t:16,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const N=DATA.early.Depresion.n,lx=Math.log(N[0]),hx=Math.log(N[N.length-1]),X=n=>m.l+(Math.log(n)-lx)/(hx-lx)*iw,ylo=0.45,yhi=0.9,Y=v=>m.t+ih-(v-ylo)/(yhi-ylo)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AUC en función del número de frases observadas">`;
+  [0.5,0.6,0.7,0.8,0.9].forEach(v=>{s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" ${v===0.5?'stroke-dasharray="5 4" stroke-width="1.5"':''}/><text x="${m.l-8}" y="${Y(v)+4}" font-size="11" text-anchor="end" class="t2">${f2(v,1)}</text>`;});
+  s+=`<text x="${m.l+iw+6}" y="${Y(0.5)+4}" font-size="11" class="t2">azar</text>`;
+  N.forEach(n=>{s+=`<text x="${X(n)}" y="${H-m.b+18}" font-size="11" text-anchor="middle" class="t2">${n}</text>`;});
+  s+=`<text x="${m.l+iw/2}" y="${H-6}" font-size="12" text-anchor="middle" class="t2">frases observadas por persona (orden cronológico)</text><text transform="translate(14 ${m.t+ih/2}) rotate(-90)" font-size="12" text-anchor="middle" class="t2">AUC caso vs control</text>`;
+  TASKS.forEach(t=>{const col=`var(${TASKVAR[t]})`,pts=DATA.early[t].auc.map((v,i)=>[X(N[i]),Y(v)]);
+    s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;});
+    const L=pts[pts.length-1];s+=`<text x="${L[0]+8}" y="${L[1]+4}" font-size="12.5" font-weight="600">${TES[t]}</text>`;});
+  s+=`<line id="xh" y1="${m.t}" y2="${m.t+ih}" stroke="var(--text2)" stroke-dasharray="3 3" style="display:none"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="eh"/></svg>`;
+  host.innerHTML=s+`<div class="legend">${TASKS.map(t=>`<span><i style="background:var(${TASKVAR[t]})"></i>${TES[t]}</span>`).join('')}</div>`;
+  const eh=$('#eh'),xh=$('#xh');
+  eh.onmousemove=e=>{const r=eh.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*iw+m.l;let bi=0,bd=1e9;N.forEach((n,i)=>{const d=Math.abs(X(n)-px);if(d<bd){bd=d;bi=i;}});
+    xh.style.display='';xh.setAttribute('x1',X(N[bi]));xh.setAttribute('x2',X(N[bi]));
+    showTip(`<b>${N[bi]} ${N[bi]===1?'frase':'frases'}</b>`+TASKS.map(t=>`${TES[t]}: AUC ${f2(DATA.early[t].auc[bi])}`).join('<br>'),e);};
+  eh.onmouseleave=()=>{xh.style.display='none';hideTip();};
+  const i12=N.indexOf(12);
+  $('#accTable').innerHTML='<table><tr><th>Tarea</th><th>Perfil de 15 clústeres<br><span style="font-weight:400">validación cruzada</span></th><th>Perfil de 15 clústeres<br><span style="font-weight:400">split oficial Train→Test</span></th><th>Vector medio de 796-d<br><span style="font-weight:400">split oficial Train→Test</span></th></tr>'+TASKS.map(t=>{const h=DATA.holdout[t];return `<tr><td>${TES[t]}</td><td>${f2(DATA.cv[t].profile15.mean)} ± ${f2(DATA.cv[t].profile15.std,3)}</td><td>${h?f2(h.profile15):'—'}</td><td>${h?f2(h.mean_vector796):f2(DATA.cv[t].mean_vector796.mean)+' (CV)'}</td></tr>`;}).join('')+'</table>';
+  $('#accNote').innerHTML=`<b>Un trato consciente.</b> El perfil de 15 clústeres es <b>interpretable</b> (cada número es un modo de hablar con nombre) y aun así llega a AUC ${f2(DATA.cv.Ansiedad.profile15.mean)} en ansiedad. Con el vector completo el AUC sube (sobre todo en TCA), pero ahí interviene el <i>tema</i> (comida, peso, deporte) y quizá cómo se armó el corpus, y ya no se puede explicar. Con solo 12 frases la depresión ya alcanza AUC ${f2(DATA.early.Depresion.auc[i12])}.`;
+  $('#earlyTable').innerHTML='<table><tr><th>Frases</th>'+TASKS.map(t=>`<th>${TES[t]}</th>`).join('')+'</tr>'+N.map((n,i)=>`<tr><td>${n}</td>`+TASKS.map(t=>`<td>${f2(DATA.early[t].auc[i])}</td>`).join('')+'</tr>').join('')+'</table>';
+}
+RENDER.early=early;
+
+/* ---------- FINGERPRINTS (heatmap) ---------- */
+let fpTask='Depresion';const FPORD=[4,7,14,8, 5,10,12,13, 3,9,1, 0,2,6,11];
+const fcv=$('#fp'),fcx=fcv.getContext('2d');let fpGeo=null;
+function fp(){
+  const D=DATA.fingerprints[fpTask],N=D.case.length,W=fcv.parentElement.clientWidth,top=150,lw=16,rw=60,left=10,gap=6,cw=(W-left-lw-rw-gap*2-10)/K,rowH=Math.max(1.6,Math.min(5,640/N)),H=top+N*rowH+10,dpr=devicePixelRatio||1;
+  fcv.width=W*dpr;fcv.height=H*dpr;fcv.style.height=H+'px';fcx.setTransform(dpr,0,0,dpr,0,0);fcx.clearRect(0,0,W,H);
+  const cap=FPORD.map(c=>{const v=D.F.map(r=>r[c]).sort((a,b)=>a-b);return Math.max(v[Math.floor(v.length*0.97)],1e-6);});
+  const lo=css('--seq-lo'),hi=css('--seq-hi'),x0=left+lw+gap;
+  for(let r=0;r<N;r++){const y=top+r*rowH;fcx.fillStyle=css(D.case[r]?'--violet':'--aqua');fcx.fillRect(left,y,lw,Math.max(rowH-0.4,1));
+    FPORD.forEach((c,j)=>{const t=Math.min(1,D.F[r][c]/cap[j]);fcx.fillStyle=lerp(lo,hi,t);fcx.fillRect(x0+j*cw,y,cw-0.8,Math.max(rowH-0.4,1));});
+    fcx.fillStyle=css('--text2');fcx.globalAlpha=0.9;fcx.fillRect(x0+K*cw+gap,y,D.risk[r]*(rw-6),Math.max(rowH-0.4,1));fcx.globalAlpha=1;}
+  fcx.font='11.5px system-ui,sans-serif';fcx.textBaseline='middle';
+  FPORD.forEach((c,j)=>{fcx.save();fcx.translate(x0+j*cw+cw/2,top-8);fcx.rotate(-Math.PI/3.2);fcx.textAlign='left';fcx.fillStyle=css('--text');const nm='C'+c+' '+CL[c].es;fcx.fillText(nm.length>24?nm.slice(0,23)+'…':nm,0,0);fcx.restore();
+    fcx.fillStyle=css(FAMVAR[fam(c)]);fcx.beginPath();fcx.arc(x0+j*cw+cw/2,top-3,3,0,6.283);fcx.fill();});
+  fcx.fillStyle=css('--text2');fcx.textAlign='center';fcx.fillText('riesgo',x0+K*cw+gap+rw/2-3,top-8);
+  fpGeo={top,rowH,N,x0,cw,lw,left};
+  const k=Math.max(1,Math.round(N*0.1)),hit=D.case.slice(0,k).reduce((a,b)=>a+b,0),tot=D.case.reduce((a,b)=>a+b,0);
+  $('#fpStat').innerHTML=`<b>${TES[fpTask]}</b>: ${N} personas. Entre el 10 % con mayor riesgo estimado, <b>${pct(hit/k,0)}</b> son casos reales (en todo el grupo: ${pct(tot/N,0)}).`;
+}
+fcv.addEventListener('mousemove',e=>{if(!fpGeo)return;const r=fcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,{top,rowH,N,x0,cw}=fpGeo;
+  const row=Math.floor((y-top)/rowH);if(row<0||row>=N){hideTip();return;}const D=DATA.fingerprints[fpTask],F=D.F[row];
+  const j=Math.floor((x-x0)/cw),c=j>=0&&j<K?FPORD[j]:null;
+  const best=F.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(([v,i])=>`${CL[i].es} ${pct(v,0)}`).join(' · ');
+  showTip(`<b>Persona nº ${row+1} de ${N} · ${D.case[row]?'caso':'control'}</b>Riesgo estimado: ${f2(D.risk[row])}<br>Su lenguaje: ${best}`+(c!==null?`<br><i>${CL[c].es}</i>: ${pct(F[c],0)} (media de la tarea ${pct(CL[c].share,0)})`:''),e);});
+fcv.addEventListener('mouseleave',hideTip);
+seg($('#fpSeg'),TASKS.map(t=>[t,TES[t]]),fpTask,k=>{fpTask=k;fp();});
+RENDER.fp=fp;
+
+/* ---------- DISCOVERY ---------- */
+const D=DATA.disc;let discView=(location.search.match(/view=(topics|people|time)/)||[0,'topics'])[1];
+function discTopics(){
+  const names=D.names.topics,T=D.topics.filter(t=>D.kept_topics.includes(t.id)).map(t=>Object.assign({},t,{nm:names[t.id].es,th:names[t.id].theme}));
+  const themes=[...new Set(T.map(t=>t.th))].map(th=>[th,T.filter(t=>t.th===th).sort((a,b)=>b.n-a.n)]).sort((a,b)=>b[1].reduce((s,t)=>s+t.n,0)-a[1].reduce((s,t)=>s+t.n,0));
+  const tones=D.names.tones,KT=tones.length,idx={};D.kept_topics.forEach((id,i)=>idx[id]=i);
+  const W=Math.min(1080,$('#discBody').clientWidth||1000),lab=250,cw=(W-lab-70)/KT,rh=17,hh=96;
+  let rows=0;themes.forEach(([,a])=>rows+=a.length+1.4);const H=hh+rows*rh+10;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Temas por tono: cuánto más frecuente es cada tono dentro de cada tema">`;
+  tones.forEach((t,j)=>{s+=`<text transform="translate(${lab+j*cw+cw/2+4},${hh-6}) rotate(-45)" font-size="11.5">${t}</text>`;});
+  s+=`<text x="${W-62}" y="${hh-6}" font-size="11" class="t2">% casos</text>`;
+  let y=hh;
+  themes.forEach(([th,arr])=>{s+=`<text x="0" y="${y+12}" font-size="12.5" font-weight="700">${th}</text>`;y+=rh*1.4;
+    arr.forEach(t=>{const i=idx[t.id];
+      s+=`<text x="8" y="${y+12}" font-size="12">${t.nm} <tspan class="t2" font-size="10.5">· ${t.n}</tspan></text>`;
+      for(let j=0;j<KT;j++){const l=D.topic_tone.lift[i][j],v=Math.max(-1,Math.min(1,Math.log2(Math.max(l,.05))/2)),col=v>=0?'var(--pos)':'var(--neg)';
+        s+=`<rect x="${lab+j*cw+1}" y="${y+1}" width="${cw-2}" height="${rh-2}" rx="2" fill="${col}" fill-opacity="${Math.abs(v).toFixed(2)}" class="hit" data-i="${i}" data-j="${j}"/>`;}
+      s+=`<text x="${W-62}" y="${y+12}" font-size="11" class="t2">${Math.round(t.case_rate*100)} %</text>`;
+      y+=rh;});});
+  s+='</svg>';
+  $('#discBody').innerHTML=`<h3 style="font-size:16px;margin:0 0 4px">Temas × tono</h3><p class="lead" style="margin-top:0">Un clustering por densidad (HDBSCAN) sobre el significado de las frases encontró <b>${D.kept_topics.length} temas</b> (islas compactas, el ${Math.round(D.topic_coverage*100)} % de las frases); el resto es un continuo sin tema propio. El tono sale de las emociones solas (${tones.length} grupos). Cada celda indica cuánto más o menos frecuente es ese tono dentro de ese tema que en el corpus entero (1× = lo esperado).</p><div class="legend"><span><i style="background:var(--pos)"></i>más de lo esperado</span><span><i style="background:var(--neg)"></i>menos de lo esperado</span></div>`+s+`<div class="note"><b>Lectura</b> (agrupando temas por familia). Los temas de <b>salud y tratamiento</b> (médicos, pastillas, pánico, ansiedad) llevan tristeza 3,5 veces más de lo esperado. Los de <b>comunidad</b> (grupos, ayuda, consejos) llevan gratitud 4,5× y cuidado 2×. En la <b>conversación</b> sube la risa (2,6×) y la curiosidad (2,1×). Hablar de <b>cuerpo y comida</b> o de <b>deporte</b> es sobre todo neutral (1,7× y 1,5×): se cuenta, no se siente en voz alta. La columna «% casos» (casos / total) solo informa; no se usó para formar los temas.</div>`;
+  $('#discBody').querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const t=D.topics.find(x=>x.id===D.kept_topics[+r.dataset.i]),j=+r.dataset.j,l=D.topic_tone.lift[+r.dataset.i][j],c=D.topic_tone.counts[+r.dataset.i][j];
+    showTip(`<b>${names[t.id].es}</b>Tono «${tones[j]}»: ${f2(l,1)}× lo esperado (${c} frases)<br><span style="opacity:.8">${t.keywords.slice(0,5).join(', ')}</span><br>${t.users} personas`,e);};r.onmouseleave=hideTip;});
+}
+function discPeople(){
+  const A=D.archetypes,N=D.names.archetypes,W=Math.min(1080,$('#discBody').clientWidth||1000),H=420,pad=20;
+  const xs=A.xy.map(p=>p[0]),ys=A.xy.map(p=>p[1]),x0=pctile(xs,.01),x1=pctile(xs,.99),y0=pctile(ys,.01),y1=pctile(ys,.99);
+  const X=v=>pad+Math.max(0,Math.min(1,(v-x0)/(x1-x0)))*(W-2*pad),Y=v=>H-pad-Math.max(0,Math.min(1,(v-y0)/(y1-y0)))*(H-2*pad);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Personas proyectadas en 2D, coloreadas por caso o control">`;
+  A.xy.forEach((p,i)=>{s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="var(${A.case[i]?'--violet':'--aqua'})" fill-opacity=".7" stroke="var(--surface)" stroke-width="1" class="hit" data-i="${i}"/>`;});
+  A.items.forEach(a=>{const m=A.xy.filter((_,i)=>A.labels[i]===a.id);const cx_=m.reduce((q,p)=>q+p[0],0)/m.length,cy_=m.reduce((q,p)=>q+p[1],0)/m.length;
+    s+=`<text x="${X(cx_)}" y="${Y(cy_)}" text-anchor="middle" font-size="13" font-weight="700" stroke="var(--surface)" stroke-width="4" paint-order="stroke" fill="var(--text)">${a.id+1}</text>`;});
+  s+='</svg>';
+  const order=A.items.slice().sort((a,b)=>b.case_rate-a.case_rate);
+  const emoName={c:'Clúster'};
+  const cards=order.map(a=>{const sg=a.signature,top=Object.keys(sg).filter(k=>/^c\d+$/.test(k)).sort((x,y)=>sg[y]-sg[x]).slice(0,3).map(k=>CL[+k.slice(1)].es);
+    const extra=[];if(sg.night_share>.5)extra.push('escribe de madrugada');if(sg.mean_chars>1)extra.push('mensajes muy largos');if(sg.log_messages>.5)extra.push('mucho volumen');
+    return `<div class="card"><h4><span class="num">${a.id+1}</span> ${N[a.id].es}</h4><div class="meta">${a.n} personas · ${Math.round(a.case_rate*100)} % casos</div><p>${N[a.id].desc}.</p><p class="t2">Destaca en: ${top.join(', ')}${extra.length?' · '+extra.join(', '):''}</p><div class="bar"><i style="width:${Math.round(a.case_rate*100)}%;background:var(--violet)"></i></div></div>`;}).join('');
+  $('#discBody').innerHTML=`<h3 style="font-size:16px;margin:0 0 4px">Tipos de personas</h3><p class="lead" style="margin-top:0">Se agrupó a las <b>${A.labels.length} personas</b> por cómo reparten su lenguaje entre los 15 clústeres (más volumen, longitud y horario), sin usar etiquetas. Salieron <b>${A.k} tipos</b>. El mapa es una proyección 2D (${Math.round((A.explained[0]+A.explained[1])*100)} % de la varianza).</p><div class="legend"><span><i style="background:var(--violet)"></i>caso</span><span><i style="background:var(--aqua)"></i>control</span><span>Los números marcan el centro de cada tipo</span></div>`+s+`<div class="cards" style="margin-top:14px">${cards}</div><div class="note"><b>Lectura.</b> Los tipos «desahogo de noche» (86 % casos) y «cuentan su miedo» (85 %) concentran los casos sin que las etiquetas se usaran para formarlos. Los otros cinco tipos están entre el 27 % y el 47 %. Ojo: casos y controles pueden venir de comunidades distintas, así que parte de esto puede reflejar cómo se armó el corpus.</div>`;
+  $('#discBody').querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const i=+r.dataset.i;showTip(`<b>Tipo ${A.labels[i]+1}: ${N[A.labels[i]].es}</b>${A.case[i]?'Caso':'Control'}`,e);};r.onmouseleave=hideTip;});
+}
+function discTime(){
+  const Tr=D.transitions,hl=D.hour_lift,dr=D.drift.slice().sort((a,b)=>a.delta-b.delta),W=Math.min(1080,$('#discBody').clientWidth||1000);
+  const mx=Math.max(...Tr.top_cross.map(t=>t[2])),rows=Tr.top_cross.map(t=>`<tr><td>C${t[0]} ${CL[t[0]].es} → C${t[1]} ${CL[t[1]].es}</td><td><div class="bar"><i style="width:${Math.round(t[2]/mx*100)}%;background:var(--pos)"></i></div></td><td>z = ${f2(t[2],1)}</td><td>${t[3]}</td></tr>`).join('');
+  const lab=190,cw=(W-lab-10)/24,rh=19,hh=24;let h=`<svg viewBox="0 0 ${W} ${hh+K*rh+8}" width="100%" role="img" aria-label="Hora del día en la que aparece cada clúster">`;
+  for(let k=0;k<24;k+=3)h+=`<text x="${lab+k*cw+cw/2}" y="14" font-size="10.5" text-anchor="middle" class="t2">${k}h</text>`;
+  const ord=[...Array(K).keys()].sort((a,b)=>{const cm=r=>hl[r].reduce((s,v,i)=>s+v*Math.cos((i-1)/24*2*Math.PI),0);return cm(a)-cm(b);});
+  ord.forEach((c,r)=>{h+=`<text x="0" y="${hh+r*rh+13}" font-size="12">C${c} ${CL[c].es}</text>`;hl[c].forEach((l,k)=>{const v=Math.max(-1,Math.min(1,Math.log2(Math.max(l,.05))/1.5));
+    h+=`<rect x="${lab+k*cw+1}" y="${hh+r*rh+1}" width="${cw-2}" height="${rh-2}" rx="2" fill="var(${v>=0?'--pos':'--neg'})" fill-opacity="${Math.abs(v).toFixed(2)}" class="hit" data-c="${c}" data-k="${k}"/>`;});});h+='</svg>';
+  const m=Math.max(...dr.map(d=>Math.abs(d.delta))),bars=dr.map(d=>{const w=Math.abs(d.delta)/m*45,sg=d.p_adj<.05;return `<tr><td>C${d.cluster} ${CL[d.cluster].es}</td><td style="width:50%"><div class="dv"><i style="${d.delta>=0?'left:50%':'right:50%'};width:${w}%;background:var(${d.delta>=0?'--pos':'--neg'});opacity:${sg?1:.35}"></i></div></td><td>${d.delta>=0?'+':''}${f2(d.delta*100,1)} pp</td><td>${sg?'significativo':'—'}</td></tr>`;}).join('');
+  $('#discBody').innerHTML=`<h3 style="font-size:16px;margin:0 0 4px">Cómo se encadenan los patrones</h3><p class="lead" style="margin-top:0">Se mira un mensaje y el siguiente de la misma persona (hasta ${Tr.max_gap_minutes} min de diferencia) y se compara con lo que pasaría si cada persona mezclara sus mensajes al azar (200 permutaciones). El <b>z</b> dice cuántas desviaciones por encima del azar ocurre la transición. Los patrones tienden a <b>repetirse en ráfagas</b> (el mayor z es C2→C2, ${f2(Tr.z[2][2],1)}); aquí se muestran solo los cambios de un patrón a otro.</p><table><tr><th>Transición</th><th></th><th>z</th><th>veces</th></tr>${rows}</table>
+  <h3 style="font-size:16px;margin:24px 0 4px">Hora del día</h3><p class="lead" style="margin-top:0">Cuánto más aparece cada patrón en cada hora respecto a todos los mensajes (horas del corpus tal cual vienen). Hay pocos mensajes por celda, así que el dibujo es ruidoso: solo las manchas muy intensas merecen atención.</p><div class="legend"><span><i style="background:var(--pos)"></i>más</span><span><i style="background:var(--neg)"></i>menos</span></div>${h}
+  <h3 style="font-size:16px;margin:24px 0 4px">Deriva dentro de una misma persona</h3><p class="lead" style="margin-top:0">Cambio en la proporción de cada patrón entre el primer y el último tercio del historial (${D.drift_users} personas con ≥ 9 mensajes; Wilcoxon con corrección de Benjamini-Hochberg).</p><table><tr><th>Clúster</th><th></th><th>cambio</th><th>p ajustado &lt; 0,05</th></tr>${bars}</table>`;
+  $('#discBody').querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const c=+r.dataset.c,k=+r.dataset.k;showTip(`<b>C${c} ${CL[c].es}</b>${k}h: ${f2(hl[c][k],1)}× lo esperado`,e);};r.onmouseleave=hideTip;});
+}
+RENDER.disc=()=>{seg($('#discSeg'),[['topics','Temas × tono'],['people','Tipos de personas'],['time','Tiempo y secuencias']],discView,k=>{discView=k;RENDER.disc();});({topics:discTopics,people:discPeople,time:discTime})[discView]();};
+
+
+/* ---------- theme + resize ---------- */
+$('#themeBtn').onclick=()=>{const d=document.documentElement,dark=(d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
+  d.dataset.theme=dark?'light':'dark';const id=curTab();(RENDER[id]||(()=>{}))();};
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const id=curTab();(RENDER[id]||(()=>{}))();},150);});
+go(curTab());
+})();
+</script>
+</body>
+</html>

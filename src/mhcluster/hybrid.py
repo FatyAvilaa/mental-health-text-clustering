@@ -12,6 +12,8 @@ and re-used by :meth:`HybridEncoder.transform`, so test data never influences th
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from .distances import l2_normalize
@@ -53,3 +55,51 @@ class HybridEncoder:
 
     def fit_transform(self, X_sem: np.ndarray, X_emo: np.ndarray) -> np.ndarray:
         return self.fit(X_emo).transform(X_sem, X_emo)
+
+    # ------------------------------------------------------------------ persistence
+    def get_params(self) -> dict:
+        """Everything needed to rebuild the encoder: beta, flags and the train z-score statistics."""
+        if self.mu_ is None:
+            raise RuntimeError("The encoder is not fitted.")
+        return {"beta": np.float32(self.beta), "final_l2": np.bool_(self.final_l2),
+                "clip_z": np.float32(np.nan if self.clip_z is None else self.clip_z),
+                "emo_mu": self.mu_, "emo_std": self.std_}
+
+    @classmethod
+    def from_params(cls, beta, final_l2, clip_z, emo_mu, emo_std) -> "HybridEncoder":
+        clip = float(clip_z)
+        enc = cls(beta=float(beta), final_l2=bool(final_l2), clip_z=None if np.isnan(clip) else clip)
+        enc.mu_ = np.asarray(emo_mu, dtype=np.float32).reshape(1, -1)
+        enc.std_ = np.asarray(emo_std, dtype=np.float32).reshape(1, -1)
+        return enc
+
+    def save(self, path: str | Path) -> None:
+        np.savez_compressed(path, **self.get_params())
+
+    @classmethod
+    def load(cls, path: str | Path) -> "HybridEncoder":
+        d = np.load(path, allow_pickle=True)
+        return cls.from_params(d["beta"], d["final_l2"], d["clip_z"], d["emo_mu"], d["emo_std"])
+
+    @classmethod
+    def from_hybrid_npz(cls, path: str | Path) -> "HybridEncoder":
+        """Rebuild the encoder from a hybrid ``.npz`` written by the original notebook.
+
+        Those files store ``goemo_mu``, ``goemo_std``, ``beta``, ``final_l2`` and ``clip_z``, so the
+        train-fitted scaling can be recovered without recomputing any embedding.
+        """
+        d = np.load(path, allow_pickle=True)
+        clip = d["clip_z"].item() if "clip_z" in d.files else None
+        clip = np.nan if clip in (None, "None") else float(clip)
+        final_l2 = bool(d["final_l2"].item()) if "final_l2" in d.files else True
+        return cls.from_params(d["beta"], final_l2, clip, d["goemo_mu"], d["goemo_std"])
+
+
+def semantic_block_from_hybrid(X_hybrid: np.ndarray, d_sem: int = 768) -> np.ndarray:
+    """Recover the (L2-normalised) semantic block of an already fused hybrid matrix.
+
+    The semantic part was L2-normalised before weighting, so its direction is preserved exactly.
+    The emotion block cannot be recovered this way (its z-score scale is lost in the L2 step):
+    recompute those probabilities from the text instead.
+    """
+    return l2_normalize(np.asarray(X_hybrid, dtype=np.float32)[:, :d_sem])
